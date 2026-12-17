@@ -20,6 +20,16 @@ from primus.backends.vision.trainers.schedule import lr_factor
 from primus.backends.vision.vision_adapter import VisionAdapter
 
 
+@pytest.fixture(autouse=True)
+def _restore_tf32(monkeypatch):
+    """`train()` turns on TF32 matmuls for the whole process; later tests on the worker compare in fp32."""
+    try:
+        import torch
+    except ImportError:
+        return
+    monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", torch.backends.cuda.matmul.allow_tf32)
+
+
 def _build(params):
     builder = VisionArgBuilder()
     builder.update(params)
